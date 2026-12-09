@@ -111,3 +111,14 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   cards dropped. Headless Chromium (offline, on the saved pages) agreed with our cascade on 418/418 pages.
   Honeypots were REAL C01 products with correct values (the trap: claiming C07 fields for products C07 never showed);
   sponsored ids exist nowhere else. 10 last-chance products exist only there. 5,000 visible match C01 on all 8 shared fields.
+
+## C08 Affiliate feed (`/feed/api/products?page=N`), scored on speed
+- 1,000 pages x 100 products, page size fixed (per_page/limit/page_size/size ignored). Item: id, title,
+  price as a display string ("£22.45" -> price_minor), currency, commission_bps, shipping_minor.
+- Proxy pool (enrollment.json): ~10 distinct exit IPs (203.0.113.10-.19) shared by ALL tiers; the rate counter is per IP
+  whatever the tier (same IP counted 5->4->3->2 across residential/datacenter), so tier names add no capacity.
+  Most exits 6/min, two "flagged" ones 1/min, one dead (502). Direct (our IP) 2/min. Same data through every exit as direct.
+- c08.py: parallel discovery of one sticky session per distinct exit (each probe fetches a real page), then one
+  worker thread per exit paced at that IP's own RateLimit-Policy; 429 -> page back on the queue + Retry-After;
+  exits failing 3x are retired. ~45 pages/min -> ~22 min for 1,000 pages: the 40-point band (<30 min), not 60 (<15).
+- Practice test: 60 pages in 131 s, 6,000 products, all 296 overlapping with C01 match title/currency/price.
