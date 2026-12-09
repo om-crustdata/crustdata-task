@@ -22,3 +22,4 @@ tests/*/out/
 tests/c12/test-c12.py
 tests/c13/test-c13.py
 tests/c17/test-c17.py
+tests/c22/test-c22.py
