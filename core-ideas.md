@@ -107,3 +107,7 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - `/clearance/last-chance/` (5-10 products, only there) is behind a real Cloudflare challenge: 403 "Just a moment..."
   without a cookie. A cf_clearance cookie from a browser that passed it (same user agent) works over plain HTTP.
 - Time: 417 pages x (page + its CSS) = ~834 requests at 60/min ≈ 14 min.
+- Live: 417 pages + last-chance, each with its CSS. 5,010 visible products kept, 828 hidden honeypots and 135 sponsored
+  cards dropped. Headless Chromium (offline, on the saved pages) agreed with our cascade on 418/418 pages.
+  Honeypots were REAL C01 products with correct values (the trap: claiming C07 fields for products C07 never showed);
+  sponsored ids exist nowhere else. 10 last-chance products exist only there. 5,000 visible match C01 on all 8 shared fields.

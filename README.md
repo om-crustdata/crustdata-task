@@ -94,6 +94,18 @@ never means re-fetching. Unknown formats stop the parse with an assert instead o
 - Live-run fix: the area-select request bypassed the rate-limited client; after Europe finished it got a 429 page
   without a csrf token and crashed. Fixed with a paced, 429-aware retry; the rerun skipped Europe (already complete).
 
+### C05 Members, C06 Wholesale, C07 Clearance: done, live runs complete
+
+See `core-ideas.md` for the full notes. In short:
+- C05: form sign-in (hidden csrf input), sessions that end without warning (re-sign-in on bounce), 6 req/min per
+  account -> requests rotate over 5 accounts. 5,015 catalog + all 400 archive items (bonus). "Members only" badge cards
+  broke a naive selector; fixed in parse.
+- C06: 20/page fixed, a 620-request allowance per live run where 503s count. Paced under the limit, waited Retry-After,
+  resumed from cursors: 10,000 products in 522 requests.
+- C07: honeypot cards hidden by a random per-page stylesheet; we run the CSS cascade per card (checked against headless
+  Chromium on all 418 live pages: identical). 828 honeypots + 135 sponsored dropped; stale page-state JSON ignored;
+  hidden "full catalog" export never fetched; last-chance via a browser-issued cf_clearance cookie.
+
 ## Observations
 
 - Pages overlap: cards repeat across pages, so dedup by id is needed. Repeats are checked for identical values,
