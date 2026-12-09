@@ -87,3 +87,4 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   `Retry-After: 1`, one retry always worked (80 pages = 85 requests in practice).
 - So: pace at ~1.7 req/s (no 429s), wait Retry-After on 503, never re-fetch, resume from saved cursor, stop on quota_exhausted.
   10,000 products = 500 pages ≈ 530 requests: fits 620 with ~90 spare.
+- Live: 500 pages, 10,000 products in 522 requests (22 refused 503s), quota left 98 of 620. All C01 products; title/currency/price match.
