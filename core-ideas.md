@@ -90,3 +90,20 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - So: pace at ~1.7 req/s (no 429s), wait Retry-After on 503, never re-fetch, resume from saved cursor, stop on quota_exhausted.
   10,000 products = 500 pages ≈ 530 requests: fits 620 with ~90 spare.
 - Live: 500 pages, 10,000 products in 522 requests (22 refused 503s), quota left 98 of 620. All C01 products; title/currency/price match.
+
+## C07 Clearance (`/clearance/?page=N`)
+- Server HTML, no JS. ~14-16 cards/page, 417 pages (practice). "Show more" = native `<details>`: its cards are in the
+  HTML already and a visitor sees them on click -> keep them.
+- Honeypots via CSS: each page links its own `/clearance/style.css?v=<random>` with random class names. Some rules hide
+  cards (`position:absolute;height:0;overflow:hidden`, `scale(0)`, `opacity:0`, `left:-10000px`), others only look like
+  they hide but lose to a more specific rule (`li.x{display:none}` vs `.grid li.x{display:block}`).
+  -> fetch that page's CSS, run the cascade (specificity, then order) per card, drop hidden ones.
+  Checked against headless Chromium on 4 pages: identical hidden sets.
+- Sponsored cards: class `sponsored` + a "Sponsored" label -> drop.
+- "Download the full catalog" (`/clearance/export/full-catalog.json`) carries the same random hiding classes: a trap, never fetched.
+- `<script id="page-state">` JSON disagrees with the visible card price on ~1 in 7 products: a stale decoy. Use the card.
+- Card: `span.clearance-price` -> clearance_price_minor, `<s>` -> price_minor, `span.condition` label -> condition slug
+  (New/Open box/Refurbished/Damaged packaging -> new/open-box/refurbished/damaged-box), plus brand/category/seller/rating like C05.
+- `/clearance/last-chance/` (5-10 products, only there) is behind a real Cloudflare challenge: 403 "Just a moment..."
+  without a cookie. A cf_clearance cookie from a browser that passed it (same user agent) works over plain HTTP.
+- Time: 417 pages x (page + its CSS) = ~834 requests at 60/min ≈ 14 min.
