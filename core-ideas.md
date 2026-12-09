@@ -149,3 +149,5 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   Response `{iv, ct}` decrypts with the same key, AAD + "|response" -> `{items, next}`, 10/page fixed.
 - stale_key / manifest_expired / session_expired -> new session + manifest, retry the cursor (tested with
   reset-sessions mid-run). Raw saved = decrypted JSON. `price_minor` equals the regular price (checked vs C08).
+- Live: 502 pages / 5,015 products in ~11 min, one run, chain ended with an empty cursor. 5,000 match C01/C08 on
+  title/brand/currency/price; the 15 app-only products are the same 15 C12 found (values agree with C12).
