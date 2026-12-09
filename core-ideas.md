@@ -137,3 +137,5 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - Trap 2, field 20 (`bin:G-24`): not in the app's schema, so the app never shows it -> not uploaded.
 - Currency is an enum (1 USD, 2 EUR, 3 GBP, 4 JPY), derived in parse from products shared with C01/C08 and
   required to be unanimous; currency is left out if any enum value can't be mapped. Status uploaded as the raw number.
+- Live: 401 pages x 25 = 10,015 products in ~6 min, one run, chain ended with an empty cursor. 10,000 match C01/C08 on
+  title/brand/currency/price; 15 exist only in the app (kept, all fields). Statuses 1,2,3,4,6; 9,814 negative deltas.
