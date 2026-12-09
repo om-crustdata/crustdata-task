@@ -72,3 +72,7 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   -> member_price_minor, `<s>` -> price_minor (regular), rating/reviews like C01.
 - Archive (bonus) `/members/archive?item=N`: ONE item per page, 400 items, same card. +10/+20/+30 for 1/3, 2/3, all.
 - Time with 5 accounts: (51 + 400) requests / 29 per min = ~16 min. One account would be ~75 min.
+- Live: 51 catalog pages + 400 archive items with 5 accounts, no failures. 5,415 products: 5,000 also in C01
+  (all 8 shared fields match), 15 "Members only" catalog products + all 400 archive products exist nowhere else.
+- Parse trap: "Members only" cards carry an extra `<p class="muted"><strong>Members only</strong></p>` badge
+  above the title, so "first p.muted = brand line" breaks. Pick the p.muted that holds `span.category`.

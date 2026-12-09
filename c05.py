@@ -93,7 +93,9 @@ def fetch(store, limit):
 
 def parse_card(card):
     pid = card.attributes["id"].removeprefix("p-")
-    line = card.css_first("p.muted")  # "by X · <span category> · sold by <a seller>" or "Unbranded · ..."
+    # the brand line holds the category span: "by X · <span category> · sold by <a seller>" or "Unbranded · ..."
+    # (some cards have an extra "Members only" badge paragraph above the title)
+    line = next(p for p in card.css("p.muted") if p.css_first("span.category"))
     head = clean_text(line.text()).split("·")[0].strip()
     assert head.startswith("by ") or head == "Unbranded", head
     reviews_line = clean_text(card.css("p.muted")[-1].text())
