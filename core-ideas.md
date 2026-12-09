@@ -122,3 +122,18 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   worker thread per exit paced at that IP's own RateLimit-Policy; 429 -> page back on the queue + Retry-After;
   exits failing 3x are retired. ~45 pages/min -> ~22 min for 1,000 pages: the 40-point band (<30 min), not 60 (<15).
 - Practice test: 60 pages in 131 s, 6,000 products, all 296 overlapping with C01 match title/currency/price.
+- Live: 1,000 pages / 100,000 products in 30.4 min (first->last page), ~32 pages/min steady (not the 45 seen in
+  practice: fewer/slower exits live). Just past the 30-min band -> likely 20 pts. All 100,000 match C01 on
+  title/currency/price. One live attempt left; log per-exit throughput before using it.
+
+## C12 App Warehouse tab (`POST /m/v1/warehouse`, protobuf over HTTP)
+- Captured with mitmweb from the emulator. Sign-in: `POST /m/v1/session` with the app's bearer token ->
+  `{session, seed, expires_in: 900}`; session goes in `X-SM-Session`. On 401 (expiry / reset-sessions) sign in
+  again and retry the same cursor: tested with reset-sessions mid-run, cursors survive a new session.
+- Request: `1 protocol=3, 2 page_size, 3 cursor`. Server caps page_size at 25 (app uses 10): 2.5x fewer requests.
+  Response: `1 protocol, 2 items, 3 next_cursor (empty = end), 4 server_time_ms`. 120 req/min.
+- Trap 1, zigzag: field types read from the app's protobuf-lite schema strings in classes.dex: warehouse `delta`
+  is sint64 and `stock_deltas` packed sint32 -> raw 22 means +11, 7 means -4. A schema-less decode gets them wrong.
+- Trap 2, field 20 (`bin:G-24`): not in the app's schema, so the app never shows it -> not uploaded.
+- Currency is an enum (1 USD, 2 EUR, 3 GBP, 4 JPY), derived in parse from products shared with C01/C08 and
+  required to be unanimous; currency is left out if any enum value can't be mapped. Status uploaded as the raw number.

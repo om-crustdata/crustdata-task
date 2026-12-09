@@ -4,6 +4,7 @@ raw/<mode>/<challenge>/<key>.json         raw response (so parsing never needs a
 raw/<mode>/<challenge>/<challenge>.jsonl  parsed products in upload format
 raw/<mode>/<challenge>/failed.jsonl       keys that failed
 """
+import base64
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -65,7 +66,11 @@ class Store:
         """Keep the body as text. Never pass login/token responses here.
         The query string is dropped: it can carry cursors, nonces or signatures (the key says which page)."""
         record = {"key": str(key), "url": str(response.url).split("?")[0], "status": response.status_code,
-                  "fetched_at": now(), "body": response.text}
+                  "fetched_at": now()}
+        if "protobuf" in response.headers.get("content-type", ""):  # binary body: keep exact bytes
+            record["body_b64"] = base64.b64encode(response.content).decode()
+        else:
+            record["body"] = response.text
         write_atomic(self.path(key), orjson.dumps(record))
 
     def all(self):

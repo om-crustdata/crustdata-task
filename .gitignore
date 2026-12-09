@@ -17,3 +17,6 @@ raw/
 # brief (has candidate-specific URLs)
 docs/
 tests/*/out/
+
+# captured app requests carry the app bearer token and session
+tests/c12/test-c12.py
