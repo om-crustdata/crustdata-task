@@ -76,3 +76,14 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   (all 8 shared fields match), 15 "Members only" catalog products + all 400 archive products exist nowhere else.
 - Parse trap: "Members only" cards carry an extra `<p class="muted"><strong>Members only</strong></p>` badge
   above the title, so "first p.muted = brand line" breaks. Pick the p.muted that holds `span.category`.
+
+## C06 Wholesale (`/wholesale/api/products`)
+- No JS client; plain JSON API. `{items, next_cursor}`, 20 products/page, fixed (limit/per_page/page_size/size/count/take all ignored).
+  Cursor signed `{r, a: offset, e}`, valid 30 min.
+- Item: id, title, currency, price_minor, `variants: [{id: "<pid>-<n>", sku: "WH-xxxxxx-n", color, size, stock, price_minor}]`
+  -> upload `variants` as served (color/size may be null; variant colors like "Crimson" are kept as served).
+- The test is budget discipline: a per-RUN allowance (620 live, 3,100/hour practice), refused requests count.
+  Header `X-Quota-Total-Remaining`. Rate `4;burst=4;rate=2/s`. Upstream 503 `upstream_unavailable` ~6% of requests,
+  `Retry-After: 1`, one retry always worked (80 pages = 85 requests in practice).
+- So: pace at ~1.7 req/s (no 429s), wait Retry-After on 503, never re-fetch, resume from saved cursor, stop on quota_exhausted.
+  10,000 products = 500 pages ≈ 530 requests: fits 620 with ~90 spare.
