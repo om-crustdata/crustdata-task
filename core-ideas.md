@@ -60,3 +60,15 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - 12 stores, ids `st-xxx`; an item's store list can include stores from any region. qty 0 = "sold out", still a row.
 - Live: 3 areas x 167 pages -> 10,000 products (3,334/3,333/3,333), no product in two areas. All are C01 products; title/currency/price match.
 - Live-run bug: the area-select request bypassed the rate-limited client, hit a 429 after Europe and crashed on the missing csrf. Fixed with a paced, 429-aware retry; Europe's saved pages were kept and skipped on rerun.
+
+## C05 Members (`/members/`)
+- Sign in: `GET /members/signin` sets a pre-login `member_session` cookie and has a hidden
+  `<input type="hidden" name="csrf" value="...">` in the form; `POST /members/signin` with csrf, email, password -> `/members/`.
+- Sessions end without warning (`/members/signin?...&ended=1`): any bounce to sign-in = sign that account in again, retry.
+- Rate limit `6;w=60` per ACCOUNT, shared by catalog and archive and all sessions. The brief allows several accounts,
+  so requests rotate over 5 accounts (one loop, each account paced at 10.5 s) -> ~29 req/min.
+- Catalog `/members/catalog?page=N`: 100 cards/page (practice: 5,015 products, 51 pages). Card: `li#p-<id>`, `h2` title,
+  `by X · <span data-category> · sold by <a /sellers/s-..>` (or `Unbranded · ...`), `span.member-price`
+  -> member_price_minor, `<s>` -> price_minor (regular), rating/reviews like C01.
+- Archive (bonus) `/members/archive?item=N`: ONE item per page, 400 items, same card. +10/+20/+30 for 1/3, 2/3, all.
+- Time with 5 accounts: (51 + 400) requests / 29 per min = ~16 min. One account would be ~75 min.
