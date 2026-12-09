@@ -30,3 +30,19 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   no parallel chains, no resuming later. Recovery = restart the chain from page 1.
 - `p` equals C01's price_minor for the same id (cross-checked).
 - Live: 500 pages -> 10,000 deals, all of them C01 products; title/currency/price match C01 for all 10,000.
+
+## C03 Developer API (`/developers/`)
+- Trap: the docs ("v1.3, last updated March 2025") describe `GET /developers/api/v1/products?page&per_page` + `X-Api-Key`.
+  v1 still answers, but with `deprecation: true`, `"preview": true`, `preview_cap_reached`, and caps per_page at 20.
+  Retired interface = earns nothing.
+- The site's own explorer (`/developers/app.js`, "2.4.1") uses the current API:
+  `GET /developers/api/v2/catalog[?after=<cursor>]`, header `X-Client: web/2.4.1`, no API key,
+  plus an `api_session` cookie set by opening `/developers/explorer/`. Without it: 401 `session_required`.
+- Response `{protocol: 2, items: [...], continuation: {after}}`, 50 items/page (limit/per_page ignored).
+  Cursor is signed `{r: run, a: offset, e: expiry}`, valid ~30 min. No `continuation` = last page.
+- Rate limit `30;w=60` (2 s/request), 1,250 items/min. Recovery: on 401 re-open the explorer and retry the same cursor.
+  A rerun resumes from the last saved page's cursor while it's unexpired, else restarts from page 1.
+- Checked on 500 items: skus all `SM-<CAT>-######`, prefix always matches category; 10-tag vocabulary, 0-5 tags each.
+- Fields: id, sku, title, category, currency, price_minor, tags (order kept).
+- Site-wide (from the docs): public sections are limited per IP, each section separately;
+  signed-in Members data is limited to 6 req/min per account, across all its sessions (relevant to C05).
