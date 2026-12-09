@@ -151,3 +151,12 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   reset-sessions mid-run). Raw saved = decrypted JSON. `price_minor` equals the regular price (checked vs C08).
 - Live: 502 pages / 5,015 products in ~11 min, one run, chain ended with an empty cursor. 5,000 match C01/C08 on
   title/brand/currency/price; the 15 app-only products are the same 15 C12 found (values agree with C12).
+
+## C17 App Catalog tab (`GET /m/v1/products?cursor=`, JSON, HMAC-signed)
+- From the decompiled CatalogClient: signing key = HKDF-SHA256(ikm=session seed, salt=assignment_id,
+  info "sm-mobile/2"); `X-SM-Signature` = b64url-nopad HMAC-SHA256 over
+  `SM1\nGET\n/m/v1/products\n<sorted RFC3986-escaped query>\n<sha256 hex of body>`. The cursor is signed, so a
+  captured request only replays for its own cursor and session; wrong signature -> 401 bad_signature.
+- Sessions die after ~4 requests (session_expired) -> new session = new key, retry the same cursor.
+- 10/page fixed. The app shows every served field: category, seller_id, price, app_price_minor, rating
+  (JSON float, parsed as exact text -> tenths), review_count, loyalty_points.
