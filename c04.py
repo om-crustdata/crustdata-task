@@ -30,9 +30,20 @@ state = {"area": None, "csrf": None}  # the area we're in and its page's csrf to
 
 def enter_area(session, area):
     """Select the area (sets store_ctx), read the csrf from the shop page, get an access grant."""
-    r = session.get(f"/stores/areas/{area}/select")  # 303 -> /stores/shop, followed
+    for attempt in range(6):  # paced and 429-aware, like the Client (this bypasses it)
+        time.sleep(1.0)
+        r = session.get(f"/stores/areas/{area}/select")  # 303 -> /stores/shop, followed
+        m = re.search(r'<meta name="csrf-token" content="([^"]+)"', r.text)
+        if m:
+            break
+        wait = r.headers.get("retry-after", "")
+        wait = int(wait) if wait.isdigit() else 2 ** attempt
+        print(f"  select {area}: HTTP {r.status_code}, no csrf; retry in {wait}s")
+        time.sleep(wait)
+    else:
+        raise FetchError(f"could not enter area {area}: HTTP {r.status_code}")
     state["area"] = area
-    state["csrf"] = re.search(r'<meta name="csrf-token" content="([^"]+)"', r.text).group(1)
+    state["csrf"] = m.group(1)
     bootstrap(session)
 
 
