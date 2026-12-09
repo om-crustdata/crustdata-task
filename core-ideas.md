@@ -162,3 +162,18 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   (JSON float, parsed as exact text -> tenths), review_count, loyalty_points.
 - Live: 1,002 pages / 10,015 products; ~250 session renewals handled. All 10,015 match other challenges on every
   shared field (title, brand, category, seller, currency, price, rating, review count).
+
+## C22 Verified offers (`/verify/`): analysed only, not collected (out of time)
+- verify.js is obfuscator.io output with debugger traps; `npx webcrack` restores ~300 readable lines and strips them.
+- Loop per page: `POST /verify/api/challenge` -> `{p}` = bytecode for a custom VM shipped as inline WebAssembly.
+  `vm.start(p)` runs until it needs the answer (returns 1); the VM reaches the page only through 9 imported JS
+  helpers (get/set property, call, construct, string in/out), so it can read browser signals and draw the tiles.
+  The answer is a bitmask of the pressed tiles (`1 << index`); `vm.resume(mask)` finishes and `vm.output()` is
+  the token -> `GET /verify/api/items?c=<cursor>` with `X-Verify-Token: b64url(token)`.
+- Wrong answer -> 403 with a message ("that selection wasn't right; try a new check") and a new check; 401 ->
+  reload /verify/. The first cursor comes from `<meta name="verify-c">`, then `next`; the client stops after 5 pages
+  per page load. Items: id, title, price (display), currency, verified_price_minor, seller_score (kept on each row's
+  data-fields). 4,000 offers at 20 per page = 200 checks.
+- Plan: real Chrome (headed Playwright), a person solves each check, the script records the decoded items JSON /
+  rows and moves on; then cross-check id/title/price against C01. Not done: reimplementing the VM in Python, or
+  solving or guessing the tiles automatically (the brief expects a person to pass the check).
