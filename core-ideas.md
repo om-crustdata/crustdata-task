@@ -58,3 +58,5 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - `access_grant` lives 5 min. On `401 grant_expired`: bootstrap again (same csrf), retry the same cursor. That's the recovery test.
 - Selecting an area bumps the generation `g` in store_ctx: do areas one after another, never interleaved.
 - 12 stores, ids `st-xxx`; an item's store list can include stores from any region. qty 0 = "sold out", still a row.
+- Live: 3 areas x 167 pages -> 10,000 products (3,334/3,333/3,333), no product in two areas. All are C01 products; title/currency/price match.
+- Live-run bug: the area-select request bypassed the rate-limited client, hit a 429 after Europe and crashed on the missing csrf. Fixed with a paced, 429-aware retry; Europe's saved pages were kept and skipped on rerun.

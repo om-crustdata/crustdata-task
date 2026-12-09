@@ -82,6 +82,18 @@ never means re-fetching. Unknown formats stop the parse with an assert instead o
   currency and price match C01's live run for all 20,000. SKU prefix matches category for all;
   19 SKUs are shared by two products (consistent with random 6-digit seller SKUs).
 
+### C04 Local stores (`/stores/`): done, live run complete
+
+- Flow from `/stores/shop.js`: select an area (`store_ctx` cookie) -> read the csrf token from the shop page ->
+  `POST /stores/api/bootstrap` for a 5-minute `access_grant` cookie -> page `/stores/api/products` by `next_cursor`.
+  On `401 grant_expired`/`missing_grant` the scraper bootstraps again and retries the same cursor.
+- Areas are read from `/stores/` and scraped one after another. Fields: `id`, `title`, `currency`, `price_minor`,
+  `store_stock` (`[{store_id, qty}]`, order served; qty 0 = sold out, kept).
+- Live result: 3 x 167 pages, 10,000 products, no product in two areas. All are C01 products with matching
+  title, currency and price.
+- Live-run fix: the area-select request bypassed the rate-limited client; after Europe finished it got a 429 page
+  without a csrf token and crashed. Fixed with a paced, 429-aware retry; the rerun skipped Europe (already complete).
+
 ## Observations
 
 - Pages overlap: cards repeat across pages, so dedup by id is needed. Repeats are checked for identical values,
