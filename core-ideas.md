@@ -7,6 +7,8 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - Every site path is rate-limited at `ratelimit-policy: 60;w=60` (1 req/s). No page-size knobs. We stay under it.
 - Output per challenge in upload format; `join.py` merges by id and reports fields where challenges disagree.
   Run it after every challenge's parse; it rebuilds `upload.jsonl` from scratch.
+  On ANY conflicting value it refuses: no upload.jsonl written (last good one kept), details in
+  `raw/<mode>/conflicts.jsonl`, summary per field and challenge pair, exit 1. Fix the parse (e.g. updated_at rule), rerun.
 - Each challenge goes live separately, with fresh data. If two live runs disagree on a shared field,
   one line can't satisfy both: upload that challenge's own `<challenge>.jsonl` separately
   (uploads are graded independently; the best upload per challenge counts).
