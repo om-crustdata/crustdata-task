@@ -20,3 +20,4 @@ tests/*/out/
 
 # captured app requests carry the app bearer token and session
 tests/c12/test-c12.py
+tests/c13/test-c13.py

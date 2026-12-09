@@ -139,3 +139,13 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
   required to be unanimous; currency is left out if any enum value can't be mapped. Status uploaded as the raw number.
 - Live: 401 pages x 25 = 10,015 products in ~6 min, one run, chain ended with an empty cursor. 10,000 match C01/C08 on
   title/brand/currency/price; 15 exist only in the app (kept, all fields). Statuses 1,2,3,4,6; 9,814 negative deltas.
+
+## C13 App Price history tab (`POST /m/v1/prices`, end-to-end encrypted)
+- Read from the decompiled app (jadx, MainViewModel/CatalogClient). Manifest `GET /m/v1/prices/manifest` ->
+  `{manifest, sig}`; verify sig (RSA-PSS SHA-256, salt 32) with the pinned `rsa_manifest_key` from enrollment.
+  Gives kid, mn, run, spki, exp (10 min).
+- Request: fresh AES-256 key per call; `ek` = RSA-OAEP(SHA-256/MGF1-SHA-256, label "sm-rsa/1") with spki;
+  `ct` = AES-GCM of `{cursor, nonce, ts}` with AAD `sm-rsa/1|<assignment>|<run>|POST /m/v1/prices|<kid>|<mn>`.
+  Response `{iv, ct}` decrypts with the same key, AAD + "|response" -> `{items, next}`, 10/page fixed.
+- stale_key / manifest_expired / session_expired -> new session + manifest, retry the cursor (tested with
+  reset-sessions mid-run). Raw saved = decrypted JSON. `price_minor` equals the regular price (checked vs C08).

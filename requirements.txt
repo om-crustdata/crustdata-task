@@ -69,3 +69,6 @@ urllib3==2.8.0
 userpath==1.9.2
 w3lib==2.6.0
 wcwidth==0.9.6
+cffi==2.1.1
+cryptography==51.0.1
+pycparser==3.12
