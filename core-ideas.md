@@ -160,3 +160,5 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - Sessions die after ~4 requests (session_expired) -> new session = new key, retry the same cursor.
 - 10/page fixed. The app shows every served field: category, seller_id, price, app_price_minor, rating
   (JSON float, parsed as exact text -> tenths), review_count, loyalty_points.
+- Live: 1,002 pages / 10,015 products; ~250 session renewals handled. All 10,015 match other challenges on every
+  shared field (title, brand, category, seller, currency, price, rating, review count).
