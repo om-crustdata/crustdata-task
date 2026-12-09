@@ -47,3 +47,14 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - Site-wide (from the docs): public sections are limited per IP, each section separately;
   signed-in Members data is limited to 6 req/min per account, across all its sessions (relevant to C05).
 - Live: 400 pages -> 20,000 products in ~14 min (two 429s, retried). All are C01 products; title/category/currency/price match C01 for all 20,000.
+
+## C04 Local stores (`/stores/`)
+- Session + area context in cookies, flow from `/stores/shop.js`. Per area (europe, americas, asia-pacific, read from `/stores/` links):
+  `GET /stores/` (sid) -> `GET /stores/areas/<area>/select` (303, sets `store_ctx` = signed {session, area, generation})
+  -> `GET /stores/shop` (csrf in `<meta name="csrf-token">`) -> `POST /stores/api/bootstrap` + `X-CSRF-Token`
+  (sets `access_grant` = signed {session, area, gen, n, expiry}) -> `GET /stores/api/products[?cursor=]`.
+- Response `{area, items, next_cursor}`, 20 items/page. Item: id, title, currency, price_minor,
+  `stores: [{store_id, store, qty}]` -> upload `store_stock: [{store_id, qty}]` in order served.
+- `access_grant` lives 5 min. On `401 grant_expired`: bootstrap again (same csrf), retry the same cursor. That's the recovery test.
+- Selecting an area bumps the generation `g` in store_ctx: do areas one after another, never interleaved.
+- 12 stores, ids `st-xxx`; an item's store list can include stores from any region. qty 0 = "sold out", still a row.
