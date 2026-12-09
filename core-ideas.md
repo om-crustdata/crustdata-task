@@ -46,3 +46,4 @@ One short entry per challenge: what protects it and the trick that unlocks it. A
 - Fields: id, sku, title, category, currency, price_minor, tags (order kept).
 - Site-wide (from the docs): public sections are limited per IP, each section separately;
   signed-in Members data is limited to 6 req/min per account, across all its sessions (relevant to C05).
+- Live: 400 pages -> 20,000 products in ~14 min (two 429s, retried). All are C01 products; title/category/currency/price match C01 for all 20,000.

@@ -68,6 +68,20 @@ never means re-fetching. Unknown formats stop the parse with an assert instead o
 - Live result: 500 pages, 10,000 unique deals in about 8.5 minutes. All 10,000 are C01 products, and title,
   currency and price match C01's live run for every one. Deal price is below the regular price for all.
 
+### C03 Developer API (`/developers/`): done, live run complete
+
+- Trap: the docs page (v1, "last updated March 2025") describes `/developers/api/v1/products` with an API key and
+  per_page up to 100. v1 still answers, but with a `deprecation: true` header in a preview capped at 40 products:
+  a retired interface, which earns nothing. Tested and kept in `tests/c03/test-c03-v1.py`.
+- The site's own API explorer (`/developers/app.js` 2.4.1) uses v2: `/developers/api/v2/catalog?after=<cursor>`,
+  header `X-Client: web/2.4.1`, session cookie from opening `/developers/explorer/`. 50 items/page (not adjustable),
+  30 req/min per the `ratelimit-policy` header. On 401 the scraper re-opens the explorer; reruns resume from the
+  last saved cursor while it is valid (~30 min).
+- Fields: `id`, `sku`, `title`, `category`, `currency`, `price_minor`, `tags`. New vs C01/C02: `sku`, `tags`.
+- Live result: 400 pages, 20,000 unique products, about 14 minutes. All are C01 products, and title, category,
+  currency and price match C01's live run for all 20,000. SKU prefix matches category for all;
+  19 SKUs are shared by two products (consistent with random 6-digit seller SKUs).
+
 ## Observations
 
 - Pages overlap: cards repeat across pages, so dedup by id is needed. Repeats are checked for identical values,
