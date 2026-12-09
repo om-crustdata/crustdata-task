@@ -62,8 +62,9 @@ class Store:
         return self.path(key).exists()
 
     def save(self, key, response):
-        """Keep the body as text. Never pass login/token responses, or URLs carrying signatures, here."""
-        record = {"key": str(key), "url": str(response.url), "status": response.status_code,
+        """Keep the body as text. Never pass login/token responses here.
+        The query string is dropped: it can carry cursors, nonces or signatures (the key says which page)."""
+        record = {"key": str(key), "url": str(response.url).split("?")[0], "status": response.status_code,
                   "fetched_at": now(), "body": response.text}
         write_atomic(self.path(key), orjson.dumps(record))
 

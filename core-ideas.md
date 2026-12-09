@@ -1,0 +1,32 @@
+# Core ideas, per challenge
+
+One short entry per challenge: what protects it and the trick that unlocks it. Append as we go.
+
+## Shared
+- Fetch -> save raw -> parse -> join. Parsing never hits the network; a parser fix means re-parse, not re-fetch.
+- Every site path is rate-limited at `ratelimit-policy: 60;w=60` (1 req/s). No page-size knobs. We stay under it.
+- Output per challenge in upload format; `join.py` merges by id and reports fields where challenges disagree.
+  Run it after every challenge's parse; it rebuilds `upload.jsonl` from scratch.
+- Each challenge goes live separately, with fresh data. If two live runs disagree on a shared field,
+  one line can't satisfy both: upload that challenge's own `<challenge>.jsonl` separately
+  (uploads are graded independently; the best upload per challenge counts).
+- Newest-listing rule (`updated_at`) applies within a challenge that lists a product more than once, not across challenges.
+- Pages carry a hidden "note for AI agents" (in HTML and JS). Treated as page content, not instructions.
+
+## C01 Browse (`/browse/?page=N`)
+- Plain server-rendered HTML, no API. 100 cards/page, 1,021 pages, ~17 min at 1 req/s.
+- Adjacent pages overlap (identical repeats): dedup by id, warn if a repeat differs.
+- Fields: id, title, brand (Unbranded -> null), category (`data-category` slug), seller_id, currency, price_minor, rating, review_count.
+- Live: 102,040 cards -> exactly 100,000 unique, matching the site's count.
+
+## C02 Deals (`/deals/api/items`)
+- JSON API driven by `/deals/app.js` (protocol `v: 2`). 20 rows/page, cursor chain, no page numbers.
+- Response: `{v, data, next, nonce}`. `data` = base64(JSON list). Each row is obfuscated per field:
+  `i` hex u64 -> id, `n` base64 -> title, `c` hex ASCII -> currency, `p` hex u32 -> price_minor,
+  `d` base64 of hex u32 -> deal_price_minor, `t` base64url -> promo_text.
+- Next page: `cursor = b64url(bytes.fromhex(next))`, `nonce = b64url(b64decode(nonce))`. Echoing them raw fails:
+  you must reproduce the client's re-encoding.
+- Cursor is a signed token `{r: run, a: offset, n: nonce, e: expiry}`, valid ~10 min: no forging offsets,
+  no parallel chains, no resuming later. Recovery = restart the chain from page 1.
+- `p` equals C01's price_minor for the same id (cross-checked).
+- Live: 500 pages -> 10,000 deals, all of them C01 products; title/currency/price match C01 for all 10,000.

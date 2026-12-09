@@ -7,15 +7,18 @@ NO_VALUE = {"", "-", "n/a", "null"}
 CURRENCY_SYMBOLS = {"$": "USD", "£": "GBP", "€": "EUR", "¥": "JPY"}
 
 
-def clean_text(text):
-    """Decode HTML entities, fix mojibake, strip spaces/tabs/NBSP, collapse inner space runs."""
-    text = html.unescape(text).strip(" \t ")
+def clean_text(text, collapse=True):
+    """Decode HTML entities, fix mojibake, strip spaces/tabs/NBSP around the value.
+    collapse: turn inner runs of spaces into one (names: titles, brands). Off for exact text like promo_text."""
+    text = html.unescape(text).strip(" \t\u00a0")
     if not text.isascii() and all(ord(c) <= 0xFF for c in text):
         try:
             text = text.encode("latin-1").decode("utf-8")  # 'Ã©' -> 'é'
         except UnicodeDecodeError:
             pass  # not mojibake
-    return re.sub(r"[ \t ]+", " ", text).strip()
+    if collapse:
+        text = re.sub(r"[ \t\u00a0]+", " ", text)
+    return text.strip(" \t\u00a0")
 
 
 def no_value(text):

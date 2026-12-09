@@ -59,13 +59,22 @@ never means re-fetching. Unknown formats stop the parse with an assert instead o
   The 2,040 repeats were identical cards (adjacent pages overlap), no conflicting values, no sponsored items.
 - 12,434 ids have 19 digits (over 2^53): ids are kept as strings everywhere.
 
+### C02 Deals (`/deals/api/items`): done, live run complete
+
+- JSON API behind `/deals/app.js` (protocol v2): base64 JSON rows with per-field encodings (hex ids and prices,
+  base64 text, hex-ASCII currency), and a signed cursor chain that expires after ~10 minutes.
+  The client re-encodes `next` (hex) and `nonce` (base64) to base64url for the next request. See `core-ideas.md`.
+- Fields: `id`, `title`, `currency`, `price_minor`, `deal_price_minor`, `promo_text`.
+- Live result: 500 pages, 10,000 unique deals in about 8.5 minutes. All 10,000 are C01 products, and title,
+  currency and price match C01's live run for every one. Deal price is below the regular price for all.
+
 ## Observations
 
 - Pages overlap: cards repeat across pages, so dedup by id is needed. Repeats are checked for identical values,
   and a differing repeat is reported, not silently dropped.
 - Titles contain non-ASCII text (`東京`, `★Star★`, fullwidth letters, em dashes). They are kept exactly,
   with no Unicode normalization.
-- Prices come in USD, EUR, GBP and JPY. JPY has no minor unit.
+- Prices come in USD, EUR, GBP and JPY. JPY has no minor unit. C01's `¥` = JPY, confirmed by C02's explicit currency codes.
 
 ## Hypotheses that failed
 
@@ -74,7 +83,6 @@ never means re-fetching. Unknown formats stop the parse with an assert instead o
 
 ## Uncertain
 
-- `¥` is mapped to JPY. It could in theory be CNY; this needs cross-checking against another challenge.
 - The mojibake and comma-decimal branches in `common/parse.py` follow the brief but saw no such values in C01.
 - C01 cards have no `updated_at`, so the brief's newest-listing rule for repeated products can't be applied
   within C01. It wasn't needed, since all C01 repeats were identical.

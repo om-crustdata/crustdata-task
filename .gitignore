@@ -16,3 +16,4 @@ raw/
 
 # brief (has candidate-specific URLs)
 docs/
+tests/*/out/

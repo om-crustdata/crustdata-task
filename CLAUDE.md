@@ -135,7 +135,7 @@ Some products have multiple listings (one or more sellers). **Per field**, use t
 - **Fetch → save raw → parse → join → validate.** Save every successful response to disk before parsing, so a parser bug never means re-fetching.
 - **Resumable:** skip IDs whose raw file already exists. Atomic writes (tmp + `os.replace`). Log failures to `failed.jsonl`.
 - **Never save signatures or short-lived tokens.** Sign at the moment a request is sent. On a 401/403, expiry or restart, get a fresh session.
-- **Keep practice and live data separate:** `raw/practice/...` vs `raw/live/<run_id>/...`. Nothing hardcoded from practice data (IDs, counts, tokens): live data is fresh.
+- **Keep practice and live data separate:** `raw/practice/<challenge>/` vs `raw/live/<challenge>/` (raw pages + `<challenge>.jsonl` in upload format; `join.py` writes `raw/<mode>/upload.jsonl`). Delete `raw/live/<challenge>/` before a second live run. Nothing hardcoded from practice data (IDs, counts, tokens): live data is fresh.
 - **Keep raw values, normalize in one place** (`join.py`/a `normalize.py`), so rule fixes never need a re-fetch. Save `updated_at` and listing/seller info with every partial record, since multi-listing resolution depends on it.
 - **Watch for accuracy traps:** soft blocks (200 with fake or empty data), honeypot/hidden items, sponsored placements, CSS/font tricks, different formats and IDs across challenges, pagination drift, duplicates, unicode/whitespace/mojibake, stale pages. Cross-check fields across challenges, and spot-check against what the browser visibly shows.
 
@@ -150,6 +150,10 @@ validate.py         # check against the upload schema + sanity checks (no dup ID
 NOTES.md            # timestamped log of approaches tried (becomes the presentation)
 README.md           # required: see below
 ```
+
+## core-ideas.md (keep it updated)
+- `core-ideas.md` in the root holds one concise entry per challenge: the protection and the trick that unlocks it (protocol, encodings, cursor/session rules, quirks, cross-checks).
+- Append or update the entry whenever a challenge's logic is figured out or changes. Keep it short; it feeds the README and the presentation.
 
 ## README requirements (keep notes as I go, in NOTES.md)
 How to run; how each challenge was collected; what I observed; hypotheses that failed; what remains uncertain; tools and AI assistance used (Claude Code); **active hours**; tools/proxy usage. Commit a lockfile (`requirements.txt`/`uv.lock`).
